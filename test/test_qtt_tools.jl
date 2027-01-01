@@ -242,6 +242,19 @@ end
     end
 end
 
+@testset "qtt_chebyshev on fine grids" begin
+    # d = 50 is only feasible if the nodes are never enumerated.
+    for d in (20, 50), n in (1, 3, 50)
+        tt = qtt_chebyshev(n, d)
+        @test maximum(tt.ranks) ≤ 2
+        for j in (0, 1, 2, 2^(d - 1), 2^d ÷ 3, 2^d - 2, 2^d - 1)
+            bits = reverse(digits(j, base = 2, pad = d))
+            value = only(prod(tt.cores[k][bits[k] + 1, :, :] for k in 1:d))
+            @test value ≈ Float64(cospi(big(n) * j / (big(2)^d - 1))) atol = 1.0e-12
+        end
+    end
+end
+
 @testset "function_to_qtt" begin
     # Test for f(x) = sin(x)
     d = 3

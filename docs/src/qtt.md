@@ -43,7 +43,7 @@ The following functions provide exact or near-exact QTT representations [Khoroms
 | `qtt_sin(L; λ)` | $\sin(\lambda x)$ |
 | `qtt_cos(L; λ)` | $\cos(\lambda x)$ |
 | `qtt_polynomial(coeffs, L; a, b)` | Polynomial with given coefficients on $[a,b]$ |
-| `qtt_chebyshev(n, L)` | Chebyshev polynomial $T_n$ |
+| `qtt_chebyshev(n, L)` | Chebyshev polynomial $T_n$ at the $2^L$ Chebyshev–Lobatto nodes |
 
 ### Constructing a QTT from an arbitrary function
 
