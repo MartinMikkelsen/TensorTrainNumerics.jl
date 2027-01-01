@@ -493,3 +493,18 @@ end
     g_dmrg = Zygote.gradient(loss_d, flatten_cores(ψ_dmrg.cores))[1]
     @test lanorm(g_dmrg) < 1.0e-4
 end
+
+@testset "norm rrule — directional FD" begin
+    for T in (Float64, ComplexF64)
+        x = rand_tt(T, (2, 3, 2), [1, 2, 2, 1])
+        f(cores) = norm(build_tt(cores, x))
+        ḡ = Zygote.gradient(f, x.cores)[1]
+        dirs = [randn(T, size(c)) for c in x.cores]
+        ad_dd = sum(real(ladot(ḡ[k], dirs[k])) for k in eachindex(dirs))
+        @test ad_dd ≈ fd_directional(f, x.cores, dirs) rtol = 1.0e-5
+    end
+
+    # At zero the norm is not differentiable; the rule returns the zero subgradient.
+    _, pullback = rrule(norm, zeros_tt((2, 2), [1, 1, 1]))
+    @test pullback(1.0) == (NoTangent(), ZeroTangent())
+end

@@ -65,6 +65,19 @@ function rrule(
     return Ω, dot_pullback
 end
 
+function rrule(::typeof(TensorTrainNumerics.norm), x::AbstractTTVector)
+    n = TensorTrainNumerics.norm(x)
+    function norm_pullback(n̄)
+        # The norm is not differentiable at zero; zero is a subgradient there.
+        iszero(n) && return (NoTangent(), ZeroTangent())
+        # d‖x‖ = Re⟨dx, x⟩ / ‖x‖
+        _, dot_pullback = rrule(TensorTrainNumerics.dot, x, x)
+        _, x̄, _ = dot_pullback(real(unthunk(n̄)) / n)
+        return (NoTangent(), x̄)
+    end
+    return n, norm_pullback
+end
+
 function rrule(::typeof(*), H::AbstractTTOperator{T, N}, ψ::AbstractTTVector{T, N}) where {T, N}
     Y = H * ψ
     function mul_pullback(Ȳraw)
