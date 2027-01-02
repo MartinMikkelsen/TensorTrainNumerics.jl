@@ -2,7 +2,12 @@ using Test
 using TensorTrainNumerics
 
 include("Aqua.jl")
-include("JET.jl")
+# JET loads as an empty stub on Julia versions it does not support, such as prereleases.
+if isempty(VERSION.prerelease)
+    include("JET.jl")
+else
+    @info "Skipping JET tests on prerelease Julia $VERSION"
+end
 include("test_tt_operators.jl")
 include("test_interpolations.jl")
 include("test_tt_tools.jl")
