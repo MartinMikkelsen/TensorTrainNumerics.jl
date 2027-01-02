@@ -50,8 +50,8 @@ function ManifoldsBase.inner(::TTVectorSpace, ::TTVector, X::TTVector, Y::TTVect
     return real(TensorTrainNumerics.dot(X, Y))
 end
 
-function ManifoldsBase.norm(M::TTVectorSpace, p::TTVector, X::TTVector)
-    return sqrt(max(ManifoldsBase.inner(M, p, X, X), zero(eltype(X))))
+function ManifoldsBase.norm(::TTVectorSpace, ::TTVector, X::TTVector)
+    return TensorTrainNumerics.norm(X)
 end
 
 function ManifoldsBase.distance(M::TTVectorSpace, p::TTVector, q::TTVector)

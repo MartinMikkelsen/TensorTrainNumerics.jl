@@ -271,9 +271,7 @@ function _amen_linsolve_impl(A::AbstractTTOperator, b::AbstractTTVector, x0::Abs
     problem = _AMEnLinear([convert(Array{T, 3}, c) for c in b.cores])
     x, info = _amen_solve(problem, A, x0, T; name = "AMEn linear solve", kwargs...)
     return_info || return x
-    # Orthogonalizing first avoids the cancellation in the norm of a difference of
-    # tensor trains, which would otherwise limit the residual to about `√eps`.
-    return x, (; residual = norm(orthogonalize(A * x - b)) / norm_b, info.converged, info.sweeps)
+    return x, (; residual = norm(A * x - b) / norm_b, info.converged, info.sweeps)
 end
 
 # Smallest eigenpair of a Hermitian operator. `E` and `r_hist` collect the

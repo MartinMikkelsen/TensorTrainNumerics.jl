@@ -472,3 +472,23 @@ end
         @test M * M' ≈ I
     end
 end
+
+@testset "norm of a TTVector" begin
+    Random.seed!(1234)
+    for T in (Float32, Float64, ComplexF64, BigFloat)
+        x = rand_tt(Float64, (3, 4, 2, 3), [1, 3, 5, 2, 1])
+        x = TTVector{T, 4}([T.(c) for c in x.cores], x.dims, x.ranks)
+        @test norm(x) ≈ norm(vec(tt_to_tensor(x)))
+        @test norm(x) isa real(T)
+    end
+    x = TTVector{Int, 2}([reshape([1, 2], 2, 1, 1), reshape([3, 4], 2, 1, 1)], (2, 2), [1, 1, 1])
+    @test norm(x) ≈ norm([3, 4, 6, 8])
+    @test iszero(norm(zeros_tt((2, 3, 2), [1, 2, 2, 1])))
+
+    # The cores of the difference have size ‖a‖, far larger than the norm of the result.
+    a = rand_tt((8, 8, 8, 8, 8, 8), 4)
+    for ε in (1.0e-6, 1.0e-8, 1.0e-10)
+        @test norm(a - (1 + ε) * a) ≈ ((1 + ε) - 1) * norm(a) rtol = 1.0e-14 / ε
+    end
+    @test norm(a - a) ≤ 1.0e-13 * norm(a)
+end

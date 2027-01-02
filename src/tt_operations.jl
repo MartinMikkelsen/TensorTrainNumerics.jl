@@ -620,11 +620,14 @@ function euclidean_distance_normalized(a::AbstractTTVector{T, N}, b::AbstractTTV
 end
 
 """
-Computes the norm of a TTVector.
+    norm(a::TTVector) -> Real
+
+Return the Euclidean norm `‖a‖`, computed as the norm of the last core after
+left-to-right orthogonalization. Unlike `√⟨a,a⟩`, this stays accurate when `a` is a
+difference of nearly equal tensor trains: for `a = x - y` the absolute error is of
+order `eps · ‖x‖` rather than `√eps · ‖x‖`.
 """
 function norm(a::AbstractTTVector{T, N}) where {T <: Number, N}
-    s = TensorTrainNumerics.dot(a, a)
-    v = real(s)
-    v = v < 0 ? zero(v) : v
-    return sqrt(v)
+    # Centering on the last core needs only QR, which unlike LQ supports any float type.
+    return norm(orthogonalize(_convert_eltype(float(T), a); center = N).cores[N])
 end

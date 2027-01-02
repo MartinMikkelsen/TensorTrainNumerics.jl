@@ -277,29 +277,19 @@ function qtt_basis_vector(d, pos::Int, val::Number = 1.0)
 end
 
 """
-Constructs a Quantized Tensor Train (QTT) representation of the Chebyshev polynomial of degree `n` over `2^d` Chebyshev-Lobatto nodes.
+    qtt_chebyshev(n, d) -> TTVector
 
-# Details
-- The function uses the Gauss-Chebyshev-Lobatto nodes, shifted to the interval [0, 1].
+Return the Chebyshev polynomial `T_n` sampled at the `2^d` Chebyshev–Lobatto
+nodes `x_j = cos(πj/(2^d − 1))`, `j = 0, …, 2^d − 1`, as a QTT of rank at most 2
+with site 1 the most significant bit of `j`. The nodes are in decreasing order,
+as in [`gauss_chebyshev_lobatto`](@ref); on the nodes shifted to `[0, 1]` the
+values are those of `T_n(2x − 1)`.
+
+Since `T_n(cos θ) = cos(nθ)` and the angles `θ_j = πj/(2^d − 1)` are equally
+spaced, the samples form a cosine vector, whose cores [`qtt_cos`](@ref) gives in
+closed form without evaluating the `2^d` nodes.
 """
-function qtt_chebyshev(n, d)
-    N = 2^d
-    x_nodes, _ = gauss_chebyshev_lobatto(N; shifted = true)
-    d == 1 && return _single_site_qtt(cos.(n .* acos.(clamp.(2 .* x_nodes .- 1, -1.0, 1.0))))
-    out = zeros_tt(2, d, 2)
-    θ = acos.(clamp.(2 .* x_nodes .- 1, -1.0, 1.0))
-    out.cores[1][1, 1, :] = [cos(n * θ[1]); -sin(n * θ[1])]
-    out.cores[1][2, 1, :] = [cos(n * θ[2^(d - 1) + 1]); -sin(n * θ[2^(d - 1) + 1])]
-    @fastmath for k in 2:(d - 1)
-        out.cores[k][1, :, :] .= [1.0 0.0; 0.0 1.0]
-        idx = 2^(d - k) + 1
-        out.cores[k][2, :, :] .= [cos(n * θ[idx]) -sin(n * θ[idx]);sin(n * θ[idx])  cos(n * θ[idx])]
-    end
-    out.cores[d][1, :, 1] .= [1.0, 0.0]
-    out.cores[d][2, :, 1] .= [cos(n * θ[2]), sin(n * θ[2])]
-
-    return out
-end
+qtt_chebyshev(n, d) = qtt_cos(d; λ = n)
 
 """
     qtt_trapezoidal_weights(d; a=0.0, b=1.0) -> TTVector
